@@ -147,7 +147,7 @@ def download(path):
         'gender': s.find(class_='info').findAll('div')[3].find('span').text,
         'views': int(s.find(class_='views').find(class_='font-large').text),
         'favorites': int(s.find(class_='favorites').find(class_='font-large').text),
-        'rating': s.find(class_='rating-box').text.strip(),
+        'rating': s.find(class_='rating').find(class_=re.compile(r'(c-contentRating)')).text.strip(),
         'comments': []
     }
 
