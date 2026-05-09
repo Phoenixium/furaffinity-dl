@@ -101,7 +101,7 @@ def download_file(url, fname, desc):
 
 # get a description from the soup, as html or plaintext
 def get_description(s, get_html = False):
-    desc = s.find(class_='submission-description')
+    desc = s.find(class_='submission-description-text')
 
     if (get_html):
         #get the submission div as a string
@@ -127,9 +127,15 @@ def download(path):
         message = s.find(class_='notice-message').find('div').find(class_="link-override").text.strip()
         raise Exception('System Message', message)
 
-    image = s.find(class_='download').find('a').attrs.get('href')
-    title = s.find(class_='submission-title').find('p').contents[0]
+    image = s.find(id='submissionImg').attrs.get('data-fullview-src')
+    title = s.find(class_='submission-title').find('h2').text.strip()
     filename = image.split("/")[-1:][0]
+    
+    stats_div = s.find(class_='submission-content-stats')
+    keys   = [sp.text.strip() for sp in stats_div.find(class_='highlight').find_all('span')]
+    values = [sp.text.strip() for sp in stats_div.find_all('span', recursive=False)[1].find_all('span')]
+    stats  = dict(zip(keys, values))
+    
     data = {
         'id': int(path.split('/')[-2:-1][0]),
         'filename': filename,
@@ -141,13 +147,13 @@ def download(path):
         'title': title,
         'description': get_description(s, get_html = False),
         "tags": [],
-        'category': s.find(class_='info').find(class_='category-name').text,
-        'type': s.find(class_='info').find(class_='type-name').text,
-        'species': s.find(class_='info').findAll('div')[2].find('span').text,
-        'gender': s.find(class_='info').findAll('div')[3].find('span').text,
-        'views': int(s.find(class_='views').find(class_='font-large').text),
-        'favorites': int(s.find(class_='favorites').find(class_='font-large').text),
-        'rating': s.find(class_='rating').find(class_=re.compile(r'(c-contentRating)')).text.strip(),
+        'category': stats['Category'],
+        'type': stats['Sub-Category'],
+        'species': stats['Species'],
+        #'gender': s.find(class_='info').findAll('div')[3].find('span').text,  #no longer tracked
+        'views': int(s.find(class_='submission-page-stats').find(title='Views').div.text),
+        'favorites': int(s.find(class_='submission-page-stats').find(title='Favorites').div.text),
+        'rating': s.find(class_='submission-page-stats').find(class_=re.compile(r'(c-contentRating)')).text.strip(),
         'comments': []
     }
 
@@ -156,10 +162,10 @@ def download(path):
         data['description_html'] = get_description(s, get_html = True)
         #print(data)
 
-    # Extact tags
+    # Extract tags
     try:
-        for tag in s.find(class_='tags-row').findAll(class_='tags'):
-            data['tags'].append(tag.find('a').text)
+        for tag in s.find(class_='submission-tags').findAll(class_='tags'):
+            data['tags'].append(tag.find('a',class_=None).text)
     except:
         pass
 
