@@ -148,7 +148,7 @@ def download(path):
         'description': get_description(s, get_html = False),
         "tags": [],
         'category': stats['Category'],
-        'type': stats['Sub-Category'],
+        'type': stats['Theme'],
         'species': stats['Species'],
         #'gender': s.find(class_='info').findAll('div')[3].find('span').text,  #no longer tracked
         'views': int(s.find(class_='submission-page-stats').find(title='Views').div.text),
